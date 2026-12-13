@@ -151,7 +151,7 @@ def band(A):
     return A.mean(0), np.percentile(A, 25, axis=0), np.percentile(A, 75, axis=0)
 
 
-def quintile_shares(res, dets, cmin, rng, B=1000):
+def quintile_shares(res, dets, cmin, rng, B=5000):
     rows = {d: [] for d in dets}
     for r in res:
         if r['informative'] is None:
