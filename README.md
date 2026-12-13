@@ -49,7 +49,9 @@ This writes to `data/`:
    python extract.py --detector CNN_nonorm --nproc 2
    ```
 
-   This writes `evidence/<detector>/<series>.npy` (T x C). Tables 1, 2, C.1 and C.2 use `CNN_nonorm`, `LSTMAD_nonorm`,
+   This writes `evidence/<detector>/<series>.npy` (T x C) and `evidence/<detector>/native_check.csv`, the relative
+   maximum difference between the native channel reduction of E (mean; sum for OmniAnomaly and StreamVAE) and the
+   detector's `decision_function`. Tables 1, 2, C.1 and C.2 use `CNN_nonorm`, `LSTMAD_nonorm`,
    `StreamVAE`, `OmniAnomaly`, `TranAD`, `xLSTMAD` (`--nproc 1`), `TimesNet`, `FITS`, `USAD_nonorm` and
    `AnomalyTransformer_nonorm`. Figure 1 uses `CNN_nonorm`, `LSTMAD_nonorm`, `TranAD_nonorm`, `StreamVAE`,
    `TimesNet_nonorm`, `OFA_nonorm`, `xLSTMAD`, `OmniAnomaly_nonorm`, `FITS` and `USAD_nonorm`.
@@ -72,6 +74,7 @@ This writes to `data/`:
    | `python table2.py` | Table 2 | `table2.csv`, `table2_per_detector.csv`, `table2_means.csv` |
    | `python figure1.py --nproc 8` | Figure 1 and the statistics of Section 6.3 | `figure1.pdf`, `figure1.png`, `figure1_stats.json`, `figure1_smd_events.csv` |
    | `python sparsity.py --nproc 8` | Section 6.3.3 (gain by informative-channel sparsity) | `sparsity.json`, `sparsity_pairs.csv` |
+   | `python appendix_a.py --nproc 8` | Appendix A.2 (old-alignment re-scoring, extraction check) | `appendix_a.json` |
    | `python appendix_b.py` | Table B.1 and Appendix B | `appendix_b.json` |
    | `python appendix_c.py` | Tables C.1 and C.2 | `table_c1.csv`, `table_c1_cells.csv`, `table_c2.csv` |
 

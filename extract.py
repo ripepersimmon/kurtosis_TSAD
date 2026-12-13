@@ -188,7 +188,7 @@ def run(task):
     a, name, fn = task
     dst = os.path.join(a.evidence, name, fn.replace('.csv', '.npy'))
     if os.path.exists(dst):
-        return fn, 'skip'
+        return fn, 'skip', None
     try:
         algo = name.removesuffix('_nonorm')
         seed_all()
@@ -203,6 +203,7 @@ def run(task):
             train, data = (train - mu) / sd, (data - mu) / sd
         clf = build(algo, hp, data.shape[1])
         clf.fit(train)
+        state = torch.get_rng_state(), torch.cuda.get_rng_state_all()
         if algo in FORECAST:
             E = forecast_evidence(clf, data, DS)
         elif algo == 'xLSTMAD':
@@ -210,14 +211,21 @@ def run(task):
         else:
             E = reconstruct_evidence(algo, clf, data, DS)
         assert E.shape == (len(label), data.shape[1]), E.shape
-        np.save(dst, np.nan_to_num(E.astype(np.float64), nan=0.0, posinf=0.0, neginf=0.0).astype(np.float32))
-        return fn, 'ok'
+        E = np.nan_to_num(E.astype(np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+        torch.set_rng_state(state[0])
+        torch.cuda.set_rng_state_all(state[1])
+        native = np.asarray(clf.decision_function(data), dtype=np.float64).ravel()
+        restored = E.mean(1) * (E.shape[1] if algo in ('OmniAnomaly', 'StreamVAE') else 1)
+        rel = float(np.max(np.abs(restored - native)) / (np.max(np.abs(native)) + 1e-12))
+        np.save(dst, E.astype(np.float32))
+        return fn, 'ok', rel
     except Exception as e:
-        return fn, f'ERR {type(e).__name__}: {e}'
+        return fn, f'ERR {type(e).__name__}: {e}', None
 
 
 if __name__ == '__main__':
-    p = common.parser('Train a TSB-AD detector on each series and save its channel-wise evidence E (T x C).')
+    p = common.parser('Train a TSB-AD detector on each series, save its channel-wise evidence E (T x C), '
+                      'and compare the restored native channel reduction of E with decision_function.')
     p.add_argument('--detector', required=True, choices=DETECTORS)
     p.add_argument('--nproc', type=int, default=1, help='parallel files; xLSTMAD requires 1')
     a = p.parse_args()
@@ -228,5 +236,10 @@ if __name__ == '__main__':
     else:
         pool = Pool(a.nproc, maxtasksperchild=1)
         results = pool.imap_unordered(run, tasks)
-    for i, (fn, status) in enumerate(results, 1):
+    check = os.path.join(a.evidence, a.detector, 'native_check.csv')
+    for i, (fn, status, rel) in enumerate(results, 1):
+        if status == 'ok':
+            header = not os.path.exists(check)
+            with open(check, 'a') as f:
+                f.write(('file,rel_maxdiff\n' if header else '') + f'{fn},{rel!r}\n')
         print(f'[{i}/{len(tasks)}] {fn} {status}', flush=True)
