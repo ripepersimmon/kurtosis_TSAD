@@ -71,6 +71,7 @@ This writes to `data/`:
    | `python table1.py` | Table 1 | `table1.csv` |
    | `python table2.py` | Table 2 | `table2.csv`, `table2_per_detector.csv`, `table2_means.csv` |
    | `python figure1.py --nproc 8` | Figure 1 and the statistics of Section 6.3 | `figure1.pdf`, `figure1.png`, `figure1_stats.json`, `figure1_smd_events.csv` |
+   | `python sparsity.py --nproc 8` | Section 6.3.3 (gain by informative-channel sparsity) | `sparsity.json`, `sparsity_pairs.csv` |
    | `python appendix_b.py` | Table B.1 and Appendix B | `appendix_b.json` |
    | `python appendix_c.py` | Tables C.1 and C.2 | `table_c1.csv`, `table_c1_cells.csv`, `table_c2.csv` |
 
